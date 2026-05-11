@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard de compras Persea - Análisis consolidado de compras por finca, categoría, proveedor y bonificaciones">
+    <title>Dashboard Compras Persea</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">Persea</span>
+                    <span class="logo-sub">Compras Dashboard</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-section="overview" id="nav-overview">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Resumen General</span>
+            </a>
+            <a href="#" class="nav-item" data-section="fincas" id="nav-fincas">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/></svg>
+                <span>Por Finca</span>
+            </a>
+            <a href="#" class="nav-item" data-section="categorias" id="nav-categorias">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></svg>
+                <span>Categorías</span>
+            </a>
+            <a href="#" class="nav-item" data-section="proveedores" id="nav-proveedores">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Proveedores</span>
+            </a>
+            <a href="#" class="nav-item" data-section="bonificaciones" id="nav-bonificaciones">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <span>Bonificaciones</span>
+            </a>
+            <a href="#" class="nav-item" data-section="mensual" id="nav-mensual">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span>Análisis Mensual</span>
+            </a>
+            <a href="#" class="nav-item" data-section="analisis" id="nav-analisis">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-6.2-8.56"/><path d="M21 3v6h-6"/></svg>
+                <span>Análisis Cat × Finca</span>
+            </a>
+            <a href="#" class="nav-item" data-section="presupuesto" id="nav-presupuesto">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                <span>Pto. vs Ejecución</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-info">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                <span>Datos actualizados 2024</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+            </button>
+            <div class="topbar-title">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' style='font-size:28px;'><text y='24'>🥑</text></svg>" alt="Aguacate" style="width: 32px; height: 32px;">
+                    <h1 id="pageTitle">Resumen General</h1>
+                </div>
+                <p id="pageSubtitle">Vista consolidada de todas las compras</p>
+            </div>
+            <div class="topbar-filters">
+                <div class="filter-group">
+                    <label for="filterAño">Año</label>
+                    <select id="filterAño">
+                        <option value="all">Todos</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filterMes">Mes</label>
+                    <select id="filterMes">
+                        <option value="all">Todos</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filterFinca">Finca</label>
+                    <select id="filterFinca">
+                        <option value="all">Todas</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sections -->
+        <div class="content-area">
+
+            <!-- OVERVIEW SECTION -->
+            <section class="section active" id="section-overview">
+                <div class="kpi-grid">
+                    <div class="kpi-card kpi-accent-1">
+                        <div class="kpi-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Total Compras</span>
+                            <span class="kpi-value" id="kpiTotalCompras">$0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-2">
+                        <div class="kpi-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/></svg>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Proveedores</span>
+                            <span class="kpi-value" id="kpiProveedores">0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-3">
+                        <div class="kpi-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h2a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-2"/></svg>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Órdenes de Compra</span>
+                            <span class="kpi-value" id="kpiOrdenes">0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-4">
+                        <div class="kpi-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                        </div>
+                        <div class="kpi-content">
+                            <span class="kpi-label">Categorías</span>
+                            <span class="kpi-value" id="kpiCategorias">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-2">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Compras por Mes</h3>
+                            <span class="chart-badge">Tendencia</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chartComprasMes"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Distribución por Finca</h3>
+                            <span class="chart-badge">Porcentaje</span>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chartFincaPie"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-1">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Top 10 Categorías por Valor</h3>
+                            <span class="chart-badge">Ranking</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartTopCategorias"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FINCAS SECTION -->
+            <section class="section" id="section-fincas">
+                <div class="kpi-grid kpi-grid-5">
+                    <div class="kpi-card kpi-finca-1">
+                        <div class="kpi-content">
+                            <span class="kpi-label">La Linda</span>
+                            <span class="kpi-value" id="kpiFincaLinda">$0</span>
+                        </div>
+                        <div class="kpi-bar"><div class="kpi-bar-fill" id="barLinda"></div></div>
+                    </div>
+                    <div class="kpi-card kpi-finca-2">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Alfa</span>
+                            <span class="kpi-value" id="kpiFincaAlfa">$0</span>
+                        </div>
+                        <div class="kpi-bar"><div class="kpi-bar-fill" id="barAlfa"></div></div>
+                    </div>
+                    <div class="kpi-card kpi-finca-3">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Badea</span>
+                            <span class="kpi-value" id="kpiFincaBadea">$0</span>
+                        </div>
+                        <div class="kpi-bar"><div class="kpi-bar-fill" id="barBadea"></div></div>
+                    </div>
+                    <div class="kpi-card kpi-finca-4">
+                        <div class="kpi-content">
+                            <span class="kpi-label">La Rivera</span>
+                            <span class="kpi-value" id="kpiFincaRivera">$0</span>
+                        </div>
+                        <div class="kpi-bar"><div class="kpi-bar-fill" id="barRivera"></div></div>
+                    </div>
+                    <div class="kpi-card kpi-finca-5">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Buenavista</span>
+                            <span class="kpi-value" id="kpiFincaBuenavista">$0</span>
+                        </div>
+                        <div class="kpi-bar"><div class="kpi-bar-fill" id="barBuenavista"></div></div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-2">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Compras Mensuales por Finca</h3>
+                            <span class="chart-badge">Comparativo</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartFincasMensual"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Participación por Finca</h3>
+                            <span class="chart-badge">Doughnut</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartFincaDoughnut"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-1">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Top Categorías por Finca</h3>
+                            <span class="chart-badge">Desglose</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartFincaCategorias"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CATEGORIAS SECTION -->
+            <section class="section" id="section-categorias">
+                <div class="kpi-grid">
+                    <div class="kpi-card kpi-accent-1">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Total Categorías</span>
+                            <span class="kpi-value" id="kpiTotalCats">0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-2">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Categoría Top</span>
+                            <span class="kpi-value kpi-value-sm" id="kpiTopCat">-</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-3">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Valor Cat. Top</span>
+                            <span class="kpi-value" id="kpiTopCatVal">$0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-4">
+                        <div class="kpi-content">
+                            <span class="kpi-label">% Cat. Top</span>
+                            <span class="kpi-value" id="kpiTopCatPct">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-2">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Distribución por Categoría</h3>
+                            <span class="chart-badge">Top 12</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartCatDistribucion"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Evolución Categorías Principales</h3>
+                            <span class="chart-badge">Mensual</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartCatEvolucion"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-1">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Todas las Categorías</h3>
+                            <span class="chart-badge">Tabla</span>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table" id="tableCategorias">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Categoría</th>
+                                        <th>Valor Total</th>
+                                        <th>% Participación</th>
+                                        <th>Registros</th>
+                                        <th>Tendencia</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PROVEEDORES SECTION -->
+            <section class="section" id="section-proveedores">
+                <div class="kpi-grid">
+                    <div class="kpi-card kpi-accent-1">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Total Proveedores</span>
+                            <span class="kpi-value" id="kpiTotalProv">0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-2">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Proveedor Top</span>
+                            <span class="kpi-value kpi-value-sm" id="kpiTopProv">-</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-3">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Valor Prov. Top</span>
+                            <span class="kpi-value" id="kpiTopProvVal">$0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-4">
+                        <div class="kpi-content">
+                            <span class="kpi-label">% Prov. Top</span>
+                            <span class="kpi-value" id="kpiTopProvPct">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-2">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Top 15 Proveedores</h3>
+                            <span class="chart-badge">Ranking</span>
+                        </div>
+                        <div class="chart-body chart-body-xtall">
+                            <canvas id="chartTopProveedores"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Concentración de Proveedores</h3>
+                            <span class="chart-badge">Pareto</span>
+                        </div>
+                        <div class="chart-body chart-body-xtall">
+                            <canvas id="chartProvPareto"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-1">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Detalle Proveedores</h3>
+                            <span class="chart-badge">Tabla</span>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table" id="tableProveedores">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Proveedor</th>
+                                        <th>Valor Total</th>
+                                        <th>% Participación</th>
+                                        <th>Registros</th>
+                                        <th>Categorías</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BONIFICACIONES SECTION -->
+            <section class="section" id="section-bonificaciones">
+                <div class="kpi-grid">
+                    <div class="kpi-card kpi-accent-1">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Total Bonificaciones</span>
+                            <span class="kpi-value" id="kpiBonTotal">$0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-2">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Registros</span>
+                            <span class="kpi-value" id="kpiBonRegistros">0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-3">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Productos Bonificados</span>
+                            <span class="kpi-value" id="kpiBonProductos">0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-4">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Proveedores con Bonif.</span>
+                            <span class="kpi-value" id="kpiBonProveedores">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-2">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Bonificaciones por Mes</h3>
+                            <span class="chart-badge">Mensual</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartBonMensual"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Bonificaciones por Bodega</h3>
+                            <span class="chart-badge">Distribución</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartBonBodega"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-1">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Top Productos Bonificados</h3>
+                            <span class="chart-badge">Ranking</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartBonProductos"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-1">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Detalle de Bonificaciones</h3>
+                            <span class="chart-badge">Tabla</span>
+                        </div>
+                        <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                            <table class="data-table" id="tableBonificaciones">
+                                <thead>
+                                    <tr>
+                                        <th>Año</th>
+                                        <th>Mes</th>
+                                        <th>Finca (Bodega)</th>
+                                        <th>Producto</th>
+                                        <th>Proveedor</th>
+                                        <th>Valor Total</th>
+                                        <th>% Part.</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MENSUAL SECTION -->
+            <section class="section" id="section-mensual">
+                <div class="kpi-grid">
+                    <div class="kpi-card kpi-accent-1">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Mes Mayor Gasto</span>
+                            <span class="kpi-value kpi-value-sm" id="kpiMesMayor">-</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-2">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Valor Mes Mayor</span>
+                            <span class="kpi-value" id="kpiMesMayorVal">$0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-3">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Promedio Mensual</span>
+                            <span class="kpi-value" id="kpiPromedioMes">$0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-4">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Desviación</span>
+                            <span class="kpi-value" id="kpiDesviacion">$0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-1">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Compras Acumuladas por Mes</h3>
+                            <span class="chart-badge">Acumulado</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartAcumulado"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-2">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Variación Mensual</h3>
+                            <span class="chart-badge">% Cambio</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartVariacion"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Productos por Mes</h3>
+                            <span class="chart-badge">Volumen</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartProductosMes"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ANALISIS CAT x FINCA SECTION -->
+            <section class="section" id="section-analisis">
+                <div class="charts-grid-1">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Costo Total por Categoría y Finca</h3>
+                            <span class="chart-badge">Desglose</span>
+                        </div>
+                        <div class="chart-body chart-body-xtall">
+                            <canvas id="chartAnalisisCatFinca"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-1">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Detalle Categoría × Finca</h3>
+                            <span class="chart-badge">Tabla Completa</span>
+                        </div>
+                        <div class="table-container" style="max-height:600px;">
+                            <table class="data-table" id="tableAnalisis">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Categoría</th>
+                                        <th>Costo Total</th>
+                                        <th>% Part.</th>
+                                        <th>La Linda</th>
+                                        <th>% Linda</th>
+                                        <th>Alfa</th>
+                                        <th>% Alfa</th>
+                                        <th>Badea</th>
+                                        <th>% Badea</th>
+                                        <th>La Rivera</th>
+                                        <th>% Rivera</th>
+                                        <th>Buenavista</th>
+                                        <th>% Bvista</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PRESUPUESTO SECTION -->
+            <section class="section" id="section-presupuesto">
+                <div class="kpi-grid">
+                    <div class="kpi-card kpi-accent-1">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Total Presupuestado</span>
+                            <span class="kpi-value" id="kpiPresupuestado">$0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-2">
+                        <div class="kpi-content">
+                            <span class="kpi-label">Total Ejecutado</span>
+                            <span class="kpi-value" id="kpiEjecutadoPto">$0</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-accent-3">
+                        <div class="kpi-content">
+                            <span class="kpi-label">% Cumplimiento General</span>
+                            <span class="kpi-value" id="kpiCumplimiento">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-2">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Presupuesto vs Ejecución por Mes</h3>
+                            <span class="chart-badge">Comparativo</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartPresupuestoMes"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Cumplimiento por Finca (4 Meses)</h3>
+                            <span class="chart-badge">Fincas</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartPresupuestoFinca"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-1">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Comparativo por Categoría Principal (4 Meses)</h3>
+                            <span class="chart-badge">Categorías</span>
+                        </div>
+                        <div class="chart-body chart-body-tall">
+                            <canvas id="chartPresupuestoCat"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-1">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Detalle de Cumplimiento por Finca y Mes</h3>
+                            <span class="chart-badge">Tabla</span>
+                        </div>
+                        <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                            <table class="data-table" id="tablePresupuesto">
+                                <thead>
+                                    <tr>
+                                        <th>Finca</th>
+                                        <th>Mes</th>
+                                        <th>Presupuestado</th>
+                                        <th>Ejecutado</th>
+                                        <th>Diferencia</th>
+                                        <th>% Cumplimiento</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Cargando datos...</p>
+        </div>
+    </div>
+
+    <script src="data.js?v=2"></script>
+    <script src="dashboard.js?v=2"></script>
+</body>
+</html>
